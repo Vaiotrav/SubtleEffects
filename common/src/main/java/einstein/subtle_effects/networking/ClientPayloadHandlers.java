@@ -44,6 +44,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
@@ -88,10 +89,10 @@ public class ClientPayloadHandlers {
         if (getBlockDestroyEffectConfig(payload)) {
             BlockPos pos = payload.pos();
             BlockState state = Block.stateById(payload.stateId());
-            SoundType soundType = state.getSoundType();
+            BlockSoundSet sounds = state.getSounds(level);
 
             level.addDestroyBlockEffect(pos, state);
-            level.playLocalSound(pos, soundType.getBreakSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1F) / 2F, soundType.getPitch() * 0.8F, false);
+            sounds.breakSound().ifPresent(sound -> level.playLocalSound(pos, sound, SoundSource.BLOCKS, (sounds.volume() + 1F) / 2F, sounds.pitch() * 0.8F, false));
         }
     }
 
@@ -154,12 +155,12 @@ public class ClientPayloadHandlers {
         Block block = state.getBlock();
 
         if (BLOCKS.fallingBlocks.onLandSound && !(block instanceof AnvilBlock)) {
-            SoundType soundType = state.getSoundType();
+            BlockSoundSet sounds = state.getSounds(level);
 
-            ClientUtil.playClientSound(pos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0F) / 2F,
-                    soundType.getPitch() * 0.8F
-            );
+            sounds.placeSound().ifPresent(sound -> ClientUtil.playClientSound(pos, sound.value(), SoundSource.BLOCKS,
+                    (sounds.volume() + 1.0F) / 2F,
+                    sounds.pitch() * 0.8F
+            ));
         }
 
         if (BLOCKS.fallingBlocks.onLandDust) {
@@ -445,7 +446,7 @@ public class ClientPayloadHandlers {
                 }
 
                 level.playLocalSound(copperGolem.getX(), copperGolem.getY(), copperGolem.getZ(),
-                        SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1, 1, false
+                        SoundEvents.HONEYCOMB_WAX_ON.value(), SoundSource.BLOCKS, 1, 1, false
                 );
                 return;
             }
@@ -589,7 +590,7 @@ public class ClientPayloadHandlers {
     public static void handle(Level level, ClientBoundDecoratedPotInteractionPayload payload) {
         if (BLOCKS.decoratedPotsInteractionBubbles) {
             BlockPos pos = payload.pos();
-            ParticleSpawnUtil.sendParticles(level, ParticleTypes.BUBBLE_COLUMN_UP, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 7, 0, 0, 0, 0.1);
+            ParticleSpawnUtil.sendParticles(level, new BubbleColumnUpParticleOptions(0), pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 7, 0, 0, 0, 0.1);
         }
     }
 

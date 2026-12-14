@@ -3,6 +3,7 @@ package einstein.subtle_effects.particle;
 import einstein.subtle_effects.data.color_providers.ColorProviderType;
 import einstein.subtle_effects.init.ModConfigs;
 import einstein.subtle_effects.particle.option.ColorProviderParticleOptions;
+import einstein.subtle_effects.util.MathUtil;
 import einstein.subtle_effects.util.accesssors.ParticleAccessor;
 import einstein.subtle_effects.util.SparkType;
 import einstein.subtle_effects.util.Util;
@@ -12,7 +13,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Vector3f;
 
@@ -65,7 +65,7 @@ public class SparkParticle extends SingleQuadParticle {
 
     @Override
     public float getQuadSize(float partialTicks) {
-        return quadSize * Mth.clamp((age + partialTicks) / lifetime * 32, 0, 1);
+        return quadSize * MathUtil.clamp((age + partialTicks) / lifetime * 32, 0, 1);
     }
 
     @Override

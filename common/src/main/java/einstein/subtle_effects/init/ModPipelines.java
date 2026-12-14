@@ -1,49 +1,48 @@
 package einstein.subtle_effects.init;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.*;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant;
 
-import static einstein.subtle_effects.SubtleEffects.loc;
+import java.util.function.Function;
 
 
 public class ModPipelines {
 
     private static final BlendFunction ALPHA_BLEND = new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE_MINUS_SRC_ALPHA);
 
-    public static final RenderPipeline CUSTOM_TRANSLUCENT_PARTICLE_PIPELINE = RenderPipelines.register(
-            RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
-                    .withLocation(loc("pipeline/entity_particle_translucent"))
-                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                    .withCull(false)
-                    .build());
+    // 26.4: vanilla builds particle pipelines from a variant, one per OIT stage (a null stage means OIT is off).
+    // Adding the variants to the vanilla list lets them be precompiled, as the 26.3 RenderPipelines.register calls did.
+    private static final ParticleRenderPipelineVariant CUSTOM_TRANSLUCENT_PARTICLE = register(new ParticleRenderPipelineVariant(
+            "subtle_effects_entity_particle_translucent",
+            new ColorTargetState(BlendFunction.TRANSLUCENT),
+            DepthStencilState.DEFAULT,
+            true,
+            false
+    ));
 
-    public static final RenderPipeline BLENDED_PIPELINE = RenderPipelines.register(
-            RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
-                    .withLocation(loc("pipeline/alpha_blend"))
-                    .withColorTargetState(new ColorTargetState(ALPHA_BLEND))
-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                    .build()
-    );
+    private static final ParticleRenderPipelineVariant BLENDED = register(new ParticleRenderPipelineVariant(
+            "subtle_effects_alpha_blend",
+            new ColorTargetState(ALPHA_BLEND),
+            new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false),
+            false,
+            true
+    ));
 
-    public static final OitPipelineSet OIT_PARTICLE = RenderPipelines.register(
-            oitPipeline(RenderPipelines.OIT_PARTICLE_SNIPPET, "particle")
-    );
+    public static final Function<OitStage, RenderPipeline> CUSTOM_TRANSLUCENT_PARTICLE_PIPELINE = stage ->
+            RenderPipelines.particle(new RenderPipelines.ParticleParameters(CUSTOM_TRANSLUCENT_PARTICLE, stage));
+
+    // With OIT on, 26.3 drew this layer with the same OIT pipelines as the custom translucent one (OIT_PARTICLE)
+    public static final Function<OitStage, RenderPipeline> BLENDED_PIPELINE = stage -> stage == null
+            ? RenderPipelines.particle(new RenderPipelines.ParticleParameters(BLENDED, null))
+            : CUSTOM_TRANSLUCENT_PARTICLE_PIPELINE.apply(stage);
 
     public static void init() {
     }
 
-    public static OitPipelineSet oitPipeline(RenderPipeline.Snippet baseSnippet, String locationSuffix) {
-        RenderPipeline.Builder depthBoundsBuilder = RenderPipeline.builder(baseSnippet, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET)
-                .withCull(false)
-                .withLocation(loc("pipeline/oit_depth_bounds_" + locationSuffix));
-        RenderPipeline.Builder transmittanceBuilder = RenderPipeline.builder(baseSnippet, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET)
-                .withCull(false)
-                .withLocation(loc("pipeline/oit_transmittance_" + locationSuffix));
-        RenderPipeline.Builder accumulateBuilder = RenderPipeline.builder(baseSnippet, RenderPipelines.OIT_ACCUMULATE_SNIPPET)
-                .withCull(false)
-                .withLocation(loc("pipeline/oit_accumulate_" + locationSuffix));
-        return new OitPipelineSet(depthBoundsBuilder.build(), transmittanceBuilder.build(), accumulateBuilder.build());
+    private static ParticleRenderPipelineVariant register(ParticleRenderPipelineVariant variant) {
+        return ParticleRenderPipelineVariant.VALUES.add(variant);
     }
-
 }

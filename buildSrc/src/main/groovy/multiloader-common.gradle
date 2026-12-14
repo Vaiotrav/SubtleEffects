@@ -38,19 +38,19 @@ repositories {
         filter { includeGroup('org.parchmentmc.data') }
     }
 
-    maven {
-        name = 'BlameJared'
-        url = 'https://maven.blamejared.com'
-    }
-
+    // 26.4 port: the BlameJared maven (MultiLoader template leftover, nothing resolves from it) is removed,
+    // and the Fzzy and Forge mavens only serve their own groups, because their hosts are unreachable
+    // from the port's build environment. The Fabric build gets these libraries from Modrinth instead.
     maven {
         name = "FzzyMaven"
         url = "https://maven.fzzyhmstrs.me/"
+        content { includeGroup('me.fzzyhmstrs') }
     }
 
     maven {
         name = 'Forge'
         url = "https://maven.minecraftforge.net"
+        content { includeGroup('com.github.glitchfiend') }
     }
 
     repositories {

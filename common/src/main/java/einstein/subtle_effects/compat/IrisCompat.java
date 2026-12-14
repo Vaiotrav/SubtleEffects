@@ -7,7 +7,7 @@ import net.irisshaders.iris.api.v0.IrisProgram;
 public class IrisCompat {
 
     public static void init() {
-        IrisApi.getInstance().assignPipeline(ModPipelines.CUSTOM_TRANSLUCENT_PARTICLE_PIPELINE, IrisProgram.PARTICLES_TRANSLUCENT);
-        IrisApi.getInstance().assignPipeline(ModPipelines.BLENDED_PIPELINE, IrisProgram.PARTICLES_TRANSLUCENT);
+        IrisApi.getInstance().assignPipeline(ModPipelines.CUSTOM_TRANSLUCENT_PARTICLE_PIPELINE.apply(null), IrisProgram.PARTICLES_TRANSLUCENT);
+        IrisApi.getInstance().assignPipeline(ModPipelines.BLENDED_PIPELINE.apply(null), IrisProgram.PARTICLES_TRANSLUCENT);
     }
 }

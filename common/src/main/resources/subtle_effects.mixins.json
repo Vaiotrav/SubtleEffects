@@ -15,7 +15,7 @@
     "client.WeatherEffectsRendererMixin",
     "client.block.AbstractCandleBlockMixin",
     "client.block.AbstractCauldronBlockMixin",
-    "client.block.AmethystClusterBlockAccessor",
+    "client.block.AmethystClusterBlockMixin",
     "client.block.BarrelBlockMixin",
     "client.block.BaseFireBlockMixin",
     "client.block.BeehiveBlockMixin",

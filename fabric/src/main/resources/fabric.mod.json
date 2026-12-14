@@ -30,6 +30,7 @@
   "accessWidener": "subtle_effects.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_version}",
+    "minecraft": "~26.4",
     "fabric-api": ">=${fabric_api_version}",
     "java": ">=${java_version}",
     "fzzy_config": ">=${fzzy_config_version}"

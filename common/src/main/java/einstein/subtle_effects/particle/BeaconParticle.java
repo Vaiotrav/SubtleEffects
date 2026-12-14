@@ -2,6 +2,7 @@ package einstein.subtle_effects.particle;
 
 import einstein.subtle_effects.configs.ModBlockConfigs;
 import einstein.subtle_effects.particle.option.PositionParticleOptions;
+import einstein.subtle_effects.util.MathUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -94,7 +95,7 @@ public class BeaconParticle extends SparkParticle {
 
     @Override
     public float getQuadSize(float partialTicks) {
-        return quadSize * Mth.clamp((age + partialTicks) / 20 * 32.0F, 0.0F, 1.0F);
+        return quadSize * MathUtil.clamp((age + partialTicks) / 20 * 32.0F, 0.0F, 1.0F);
     }
 
     public record Provider(SpriteSet sprites) implements ParticleProvider<PositionParticleOptions> {

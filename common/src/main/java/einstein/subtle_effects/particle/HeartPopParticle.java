@@ -1,9 +1,9 @@
 package einstein.subtle_effects.particle;
 
+import einstein.subtle_effects.util.MathUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class HeartPopParticle extends SingleQuadParticle {
@@ -36,7 +36,7 @@ public class HeartPopParticle extends SingleQuadParticle {
 
     @Override
     public float getQuadSize(float partialTicks) {
-        return quadSize * Mth.clamp(age + partialTicks / lifetime * 32, 0, 1);
+        return quadSize * MathUtil.clamp(age + partialTicks / lifetime * 32, 0, 1);
     }
 
     public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {

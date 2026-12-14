@@ -69,8 +69,8 @@ public abstract class ClientLevelMixin extends Level {
     @Mutable
     private static Set<Item> MARKER_PARTICLE_ITEMS;
 
-    protected ClientLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionType, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxNeighborUpdates) {
-        super(levelData, dimension, registryAccess, dimensionType, isClientSide, isDebug, biomeZoomSeed, maxNeighborUpdates);
+    protected ClientLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionType, boolean isClientSide, int maxNeighborUpdates) {
+        super(levelData, dimension, registryAccess, dimensionType, isClientSide, maxNeighborUpdates);
     }
 
     @Inject(method = "<clinit>", at = @At("TAIL"))

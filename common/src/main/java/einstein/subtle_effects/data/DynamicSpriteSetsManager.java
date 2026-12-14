@@ -1,8 +1,11 @@
 package einstein.subtle_effects.data;
 
 import einstein.subtle_effects.data.splash_types.SplashTypeReloadListener;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,7 +34,12 @@ public class DynamicSpriteSetsManager {
         return holder;
     }
 
-    public static void beginReload(Map<Identifier, ParticleResources.MutableSpriteSet> spriteSets) {
+    // 26.4: vanilla keys its sprite sets by particle provider registry key instead of Identifier
+    public static ResourceKey<ParticleProvider<?>> key(Identifier id) {
+        return ResourceKey.create(ClientRegistries.PARTICLE_PROVIDER, id);
+    }
+
+    public static void beginReload(Map<ResourceKey<ParticleProvider<?>>, ParticleResources.MutableSpriteSet> spriteSets) {
         LOGGER.info("Began loading dynamic sprite sets");
         if (!SplashTypeReloadListener.HAS_PREPARED) {
             LOGGER.warn("Splash Types not prepared in time for Dynamic Sprite Sets");
@@ -56,19 +64,20 @@ public class DynamicSpriteSetsManager {
         ACTIVE_SPRITE_SETS.clear();
         ACTIVE_SPRITE_SETS.putAll(preparedHolders);
         ACTIVE_SPRITE_SETS.forEach((id, holder) -> {
-            if (!spriteSets.containsKey(id)) {
+            ResourceKey<ParticleProvider<?>> key = key(id);
+            if (!spriteSets.containsKey(key)) {
                 ParticleResources.MutableSpriteSet spriteSet = new ParticleResources.MutableSpriteSet();
                 holder.set(spriteSet, false);
-                spriteSets.put(id, spriteSet);
+                spriteSets.put(key, spriteSet);
                 return;
             }
 
-            holder.set(spriteSets.get(id), true);
+            holder.set(spriteSets.get(key), true);
         });
     }
 
-    public static void finishReload(Map<Identifier, ParticleResources.MutableSpriteSet> spriteSets) {
-        REMOVE_QUEUE.forEach(spriteSets::remove);
+    public static void finishReload(Map<ResourceKey<ParticleProvider<?>>, ParticleResources.MutableSpriteSet> spriteSets) {
+        REMOVE_QUEUE.forEach(id -> spriteSets.remove(key(id)));
         REMOVE_QUEUE.clear();
         LOGGER.info("Finished loading dynamic sprite sets");
     }

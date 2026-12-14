@@ -1,12 +1,12 @@
 package einstein.subtle_effects.particle;
 
 import einstein.subtle_effects.particle.option.DirectionParticleOptions;
+import einstein.subtle_effects.util.MathUtil;
 import einstein.subtle_effects.util.Util;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class CommandBlockParticle extends SingleQuadParticle {
@@ -34,7 +34,7 @@ public class CommandBlockParticle extends SingleQuadParticle {
         quadSize = 0.1F;
         hasPhysics = false;
         lifetime = 50;
-        float shade = Mth.clamp(level.getRandom().nextFloat(), 0.6F, 1);
+        float shade = MathUtil.clamp(level.getRandom().nextFloat(), 0.6F, 1);
         setColor(shade, shade, shade);
     }
 

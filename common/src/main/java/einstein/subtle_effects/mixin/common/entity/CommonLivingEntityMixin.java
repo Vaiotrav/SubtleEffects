@@ -121,8 +121,9 @@ public abstract class CommonLivingEntityMixin extends Entity {
         return false;
     }
 
-    @WrapWithCondition(method = "handleFallFlyingCollisions", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
-    private boolean cancelFlyIntoWallClientSound(LivingEntity entity, SoundEvent sound, float volume, float pitch) {
+    // 26.4 calls the playSound(SoundEvent) overload here (26.3 passed volume and pitch 1)
+    @WrapWithCondition(method = "handleFallFlyingCollisions", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;playSound(Lnet/minecraft/sounds/SoundEvent;)V"))
+    private boolean cancelFlyIntoWallClientSound(LivingEntity entity, SoundEvent sound) {
         return !level().isClientSide();
     }
 

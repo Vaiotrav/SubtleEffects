@@ -6,6 +6,8 @@ import einstein.subtle_effects.networking.clientbound.ClientBoundDispenseBucketP
 import einstein.subtle_effects.networking.PayloadSender;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.ConvertToMudDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +21,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net.minecraft.core.dispenser.DispenseItemBehavior$13")
+// 26.4: dispenser behaviours are classes now; the water bottle one (26.3 DispenseItemBehavior$13) is ConvertToMudDispenseBehavior
+@Mixin(ConvertToMudDispenseBehavior.class)
 public class PotionDispenseItemBehaviorMixin {
 
     @WrapOperation(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;sendParticles(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I"))
@@ -28,7 +31,7 @@ public class PotionDispenseItemBehaviorMixin {
     }
 
     @Inject(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;gameEvent(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;)V"))
-    private void execute(BlockSource source, ItemStack stack, CallbackInfoReturnable<ItemStack> cir) {
+    private void execute(BlockSource source, ItemStack stack, CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir) {
         ServerLevel level = source.level();
         BlockPos pos = source.pos();
 

@@ -9,22 +9,20 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBallProjectile;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Snowball.class)
+// 26.4: handleEntityEvent moved from Snowball to ThrowableBallProjectile, which ice balls share, so check for snowballs
+@Mixin(ThrowableBallProjectile.class)
 public class SnowballMixin {
-
-    @Unique
-    private final Snowball subtleEffects$me = (Snowball) (Object) this;
 
     @Inject(method = "handleEntityEvent", at = @At("TAIL"))
     private void handleEntityEvent(byte event, CallbackInfo ci) {
-        if (event == EntityEvent.DEATH) {
+        if (event == EntityEvent.DEATH && (Object) this instanceof Snowball subtleEffects$me) {
             Level level = subtleEffects$me.level();
             RandomSource random = subtleEffects$me.getRandom();
 

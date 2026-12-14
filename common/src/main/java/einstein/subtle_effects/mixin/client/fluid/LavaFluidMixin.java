@@ -15,7 +15,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.LavaFluid;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -25,8 +25,11 @@ import static einstein.subtle_effects.util.MathUtil.*;
 @Mixin(LavaFluid.class)
 public abstract class LavaFluidMixin {
 
-    @Shadow
-    public abstract boolean isSame(Fluid fluid);
+    // 26.4 removed Fluid#isSame: lava is now a single fluid (no separate flowing variant)
+    @Unique
+    private boolean subtleEffects$isSame(Fluid fluid) {
+        return fluid == (Object) this;
+    }
 
     @Inject(method = "animateTick", at = @At("TAIL"))
     private void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random, CallbackInfo ci) {
@@ -37,7 +40,7 @@ public abstract class LavaFluidMixin {
             return;
         }
 
-        if (state.hasProperty(LavaFluid.FALLING) && state.getValue(LavaFluid.FALLING)) {
+        if (state.isFalling()) {
             for (Direction direction : Direction.values()) {
                 BlockPos relativePos = pos.relative(direction);
                 if (direction.getAxis() != Direction.Axis.Y && !Util.isSolidOrNotEmpty(level, relativePos)) {
@@ -59,7 +62,7 @@ public abstract class LavaFluidMixin {
             for (int z = -1; z < 2; z++) {
                 BlockPos relativePos = pos.offset(x, 0, z);
 
-                if (!isSame(level.getFluidState(relativePos).getType()) || level.getBlockState(relativePos).isSolidRender()) {
+                if (!subtleEffects$isSame(level.getFluidState(relativePos).getType()) || level.getBlockState(relativePos).isSolidRender()) {
                     count = 5;
                     continue;
                 }

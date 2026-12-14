@@ -1,6 +1,6 @@
 {
   "source": "minecraft:water",
-  "flowing": "minecraft:flowing_water",
+  "flowing": "minecraft:water",
   "cauldron": "minecraft:water_cauldron",
   "splash_type": "minecraft:water_splash",
   "bucket_item": "minecraft:water_bucket",

@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import einstein.subtle_effects.networking.clientbound.ClientBoundSheepShearPayload;
 import einstein.subtle_effects.networking.PayloadSender;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.core.dispenser.ShearDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ShearsDispenseItemBehavior.class)
+// 26.4: dispenser behaviours are data-driven; ShearsDispenseItemBehavior became ShearDispenseBehavior (same tryShearEntity)
+@Mixin(ShearDispenseBehavior.class)
 public class FabricShearsDispenseItemBehaviorMixin {
 
     @Inject(method = "tryShearEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;gameEvent(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;)V"))

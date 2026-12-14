@@ -1,8 +1,5 @@
 package einstein.subtle_effects.mixin.client.entity;
 
-import com.llamalad7.mixinextras.expression.Definition;
-import com.llamalad7.mixinextras.expression.Expression;
-import com.llamalad7.mixinextras.sugar.Local;
 import einstein.subtle_effects.data.FluidDefinition;
 import einstein.subtle_effects.init.ModConfigs;
 import einstein.subtle_effects.init.ModDamageListeners;
@@ -12,20 +9,23 @@ import einstein.subtle_effects.util.accesssors.FluidLogicAccessor;
 import einstein.subtle_effects.util.ParticleSpawnUtil;
 import einstein.subtle_effects.util.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -33,6 +33,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.function.BooleanSupplier;
 
 import static einstein.subtle_effects.util.MathUtil.nextDouble;
 
@@ -56,6 +58,10 @@ public abstract class ClientEntityMixin implements FluidLogicAccessor {
 
     @Shadow
     protected boolean firstTick;
+
+    @Shadow
+    @Final
+    protected EntityFluidInteraction fluidInteraction;
 
     @Unique
     @Nullable
@@ -103,7 +109,7 @@ public abstract class ClientEntityMixin implements FluidLogicAccessor {
     }
 
     @Inject(method = "onInsideBlock", at = @At("HEAD"))
-    private void inside(BlockState state, CallbackInfo ci) {
+    private void inside(BlockState state, BooleanSupplier insideCheck, CallbackInfo ci) {
         if (subtleEffects$me.level().isClientSide()) {
             if (ModConfigs.BLOCKS.cobwebMovementSounds) {
                 if (subtleEffects$me.flyDist > subtleEffects$nextCobwebSound && state.is(Blocks.COBWEB)) {
@@ -111,8 +117,8 @@ public abstract class ClientEntityMixin implements FluidLogicAccessor {
                         subtleEffects$nextCobwebSound += 0.5;
                         subtleEffects$lastPos = subtleEffects$me.position();
 
-                        SoundType soundType = state.getSoundType();
-                        ClientUtil.playClientSound(subtleEffects$me, soundType.getStepSound(), subtleEffects$me.getSoundSource(), soundType.getVolume() * 0.15F, soundType.getPitch());
+                        BlockSoundSet sounds = state.getSounds(subtleEffects$me.level());
+                        sounds.stepSound().ifPresent(sound -> ClientUtil.playClientSound(subtleEffects$me, sound.value(), subtleEffects$me.getSoundSource(), sounds.volume() * 0.15F, sounds.pitch()));
                     }
                 }
             }
@@ -133,10 +139,11 @@ public abstract class ClientEntityMixin implements FluidLogicAccessor {
         subtleEffects$getFluidDefinitionHeight().clear();
     }
 
-    @Definition(id = "inWater", local = @Local(type = boolean.class, name = "inWater"))
-    @Expression("inWater")
-    @Inject(method = "updateFluidInteraction", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0))
-    private void preformSplash(CallbackInfoReturnable<Boolean> cir, @Local(name = "inWater") boolean inWater) {
+    // 26.4: updateFluidInteraction no longer stores an inWater local (vanilla splashes per entered fluid now),
+    // so run right after the fluid update and do the same water check 26.3 stored in that local
+    @Inject(method = "updateFluidInteraction", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;update(Lnet/minecraft/world/entity/Entity;Z)Z", shift = At.Shift.AFTER))
+    private void preformSplash(CallbackInfoReturnable<Boolean> cir) {
+        boolean inWater = fluidInteraction.isInFluid(FluidTags.WATER);
         subtleEffects$setLastTouchedFluid(ParticleSpawnUtil.preformSplash(inWater, false, subtleEffects$me, firstTick, isWater -> {
             if (isWater) {
                 subtleEffects$cancelNextWaterSplash();
@@ -144,7 +151,8 @@ public abstract class ClientEntityMixin implements FluidLogicAccessor {
         }, subtleEffects$me.getDeltaMovement().y(), subtleEffects$me.getY(), subtleEffects$me.blockPosition()));
     }
 
-    @Inject(method = "doWaterSplashEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(D)I"), cancellable = true)
+    // 26.4: the splash surface height is now Mth.floor(float) of the fluid position (Mth.floor(double) of getY() before)
+    @Inject(method = "doWaterSplashEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(F)I"), cancellable = true)
     private void cancelWaterSplash(CallbackInfo ci) {
         if (level().isClientSide() && subtleEffects$cancelWaterSplash) {
             ci.cancel();

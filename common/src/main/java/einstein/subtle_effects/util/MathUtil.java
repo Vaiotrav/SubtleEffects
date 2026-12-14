@@ -25,6 +25,15 @@ public class MathUtil {
         return random.nextBoolean() ? 1 : -1;
     }
 
+    // Minecraft 26.4 removed Mth.clamp. Same behaviour as the 26.3 version, which (unlike Math.clamp) does not throw when min > max
+    public static float clamp(float value, float min, float max) {
+        return value < min ? min : Math.min(value, max);
+    }
+
+    public static double clamp(double value, double min, double max) {
+        return value < min ? min : Math.min(value, max);
+    }
+
     public static float toRadians(float degrees) {
         return degrees * Mth.DEG_TO_RAD;
     }

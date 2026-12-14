@@ -26,8 +26,9 @@ import static einstein.subtle_effects.init.ModConfigs.ITEMS;
 @Mixin(BlockTransformer.class)
 public class BlockTransformerMixin {
 
-    @WrapOperation(method = "transformBlock*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
-    private void evaluateNewBlockState(Level level, Entity entity, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch, Operation<Void> original, @Local(name = "oldBlockState") BlockState oldBlockState) {
+    // 26.4: the transform sound is played without volume and pitch arguments
+    @WrapOperation(method = "transformBlock*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;)V"))
+    private void evaluateNewBlockState(Level level, Entity entity, BlockPos pos, SoundEvent sound, SoundSource source, Operation<Void> original, @Local(name = "oldBlockState") BlockState oldBlockState) {
         if (level.isClientSide()) {
             if (sound.equals(SoundEvents.AXE_STRIP.value())) {
                 if (ITEMS.axeStripParticles.get()) {
@@ -46,7 +47,7 @@ public class BlockTransformerMixin {
             }
 
         }
-        original.call(level, entity, pos, sound, source, volume, pitch);
+        original.call(level, entity, pos, sound, source);
     }
 
     @Unique

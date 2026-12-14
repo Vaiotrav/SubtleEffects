@@ -5,18 +5,19 @@ import einstein.subtle_effects.compat.CompatHelper;
 import einstein.subtle_effects.compat.EndRemasteredCompat;
 import einstein.subtle_effects.configs.CommandBlockSpawnType;
 import einstein.subtle_effects.configs.ModBlockConfigs;
-import einstein.subtle_effects.mixin.client.block.AmethystClusterBlockAccessor;
 import einstein.subtle_effects.particle.SparkParticle;
 import einstein.subtle_effects.particle.option.PositionParticleOptions;
 import einstein.subtle_effects.util.BlockTickerProvider;
 import einstein.subtle_effects.util.ParticleSpawnUtil;
 import einstein.subtle_effects.util.SparkType;
 import einstein.subtle_effects.util.Util;
+import einstein.subtle_effects.util.accesssors.AmethystClusterBlockAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
@@ -93,7 +94,7 @@ public class ModBlockTickers {
                 return;
             }
 
-            ((LavaFluid.Source) Fluids.LAVA).animateTick(level, pos, Fluids.LAVA.defaultFluidState().setValue(BlockStateProperties.FALLING, false), random);
+            ((LavaFluid) Fluids.LAVA).animateTick(level, pos, Fluids.LAVA.defaultFluidState(), random);
         });
         register(Blocks.BEACON, () -> BLOCKS.beaconParticlesDisplayType.get() != ModBlockConfigs.BeaconParticlesDisplayType.OFF,
                 (state, level, pos, random) -> {
@@ -297,7 +298,7 @@ public class ModBlockTickers {
 
                 for (int i = 0; i < random.nextInt(2); i++) {
                     level.addParticle(
-                            ParticleTypes.BUBBLE_COLUMN_UP,
+                            new BubbleColumnUpParticleOptions(0),
                             pos.getX() + 0.5 + nextNonAbsDouble(random, 0.125),
                             pos.getY() + 1 + nextNonAbsDouble(random, 0.25),
                             pos.getZ() + 0.5 + nextNonAbsDouble(random, 0.125),

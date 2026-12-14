@@ -2,13 +2,13 @@ package einstein.subtle_effects.particle;
 
 import einstein.subtle_effects.init.ModParticleLayers;
 import einstein.subtle_effects.particle.option.FloatParticleOptions;
+import einstein.subtle_effects.util.MathUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class SlimeTrailParticle extends FlatPlaneParticle {
@@ -36,7 +36,7 @@ public class SlimeTrailParticle extends FlatPlaneParticle {
         }
 
         if (age >= (lifetime / 2)) {
-            alpha = Mth.clamp(alpha - 0.015F, 0, 1);
+            alpha = MathUtil.clamp(alpha - 0.015F, 0, 1);
 
             if (alpha == 0) {
                 remove();

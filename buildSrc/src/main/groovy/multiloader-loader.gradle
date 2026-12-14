@@ -13,11 +13,9 @@ configurations {
 }
 
 dependencies {
-    compileOnly(project(':common')) {
-        capabilities {
-            requireCapability "$group:$mod_id"
-        }
-    }
+    // 26.4 port: the loader project compiles the common sources itself (see compileJava below), so the
+    // separately compiled common jar is not put on its classpath. Compiling :common needs NeoForm and
+    // libraries from mavens that the port's build environment cannot reach.
 
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')

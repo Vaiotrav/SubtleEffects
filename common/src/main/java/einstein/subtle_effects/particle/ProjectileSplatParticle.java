@@ -1,6 +1,7 @@
 package einstein.subtle_effects.particle;
 
 import einstein.subtle_effects.particle.option.ProjectileSplatParticleOptions;
+import einstein.subtle_effects.util.MathUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -8,7 +9,6 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -54,7 +54,7 @@ public class ProjectileSplatParticle extends FlatPlaneParticle {
         }
 
         if (age >= i) {
-            alpha = Mth.clamp(alpha - 0.0125F, 0, 1);
+            alpha = MathUtil.clamp(alpha - 0.0125F, 0, 1);
         }
     }
 

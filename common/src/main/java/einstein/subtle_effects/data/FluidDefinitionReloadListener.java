@@ -81,7 +81,7 @@ public class FluidDefinitionReloadListener extends SimpleJsonResourceReloadListe
         Fluid source = data.source();
         Fluid flowing = data.flowing();
 
-        if (source.isSame(Fluids.EMPTY) || flowing.isSame(Fluids.EMPTY)) {
+        if (source == Fluids.EMPTY || flowing == Fluids.EMPTY) {
             LOGGER.error("Fluid definition '{}' has empty fluid(s)", id);
             return;
         }
@@ -102,7 +102,7 @@ public class FluidDefinitionReloadListener extends SimpleJsonResourceReloadListe
         Optional<BucketItem> bucketItem = data.bucketItem();
         if (bucketItem.isPresent()) {
             Fluid fluid = ((BucketItemAccessor) bucketItem.get()).getContent();
-            if (!fluid.isSame(source) || !fluid.isSame(flowing)) {
+            if (fluid != source || fluid != flowing) {
                 LOGGER.error("Bucket item contents '{}' does not match fluid definition '{}'", BuiltInRegistries.ITEM.getKey(bucketItem.get()), id);
                 return;
             }

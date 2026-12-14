@@ -18,7 +18,8 @@ public class BubbleColumnUpParticleProviderMixin {
     @Final
     private SpriteSet sprite;
 
-    @ModifyReturnValue(method = "createParticle(Lnet/minecraft/core/particles/SimpleParticleType;Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/util/RandomSource;)Lnet/minecraft/client/particle/Particle;", at = @At("RETURN"))
+    // 26.4: the provider takes BubbleColumnUpParticleOptions instead of SimpleParticleType
+    @ModifyReturnValue(method = "createParticle(Lnet/minecraft/core/particles/BubbleColumnUpParticleOptions;Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/util/RandomSource;)Lnet/minecraft/client/particle/Particle;", at = @At("RETURN"))
     private Particle createParticle(Particle particle) {
         if (particle != null && BCWPPackManager.isPackLoaded()) {
             ((BubbleSetter) particle).subtleEffects$setupBubble(sprite, true);

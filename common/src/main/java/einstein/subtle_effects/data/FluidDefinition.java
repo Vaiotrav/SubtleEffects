@@ -31,7 +31,7 @@ public record FluidDefinition(Identifier id, Fluid source, Fluid flowing,
 
     @SuppressWarnings("deprecation")
     public boolean is(TagKey<Fluid> tag) {
-        return source.is(tag) || flowing.is(tag);
+        return source.builtInRegistryHolder().is(tag) || flowing.builtInRegistryHolder().is(tag);
     }
 
     public boolean is(Fluid fluid) {

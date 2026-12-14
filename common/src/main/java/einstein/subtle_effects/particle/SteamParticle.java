@@ -1,11 +1,11 @@
 package einstein.subtle_effects.particle;
 
 import einstein.subtle_effects.init.ModConfigs;
+import einstein.subtle_effects.util.MathUtil;
 import einstein.subtle_effects.util.accesssors.ParticleAccessor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class SteamParticle extends SmokeParticle {
@@ -26,7 +26,7 @@ public class SteamParticle extends SmokeParticle {
         super.tick();
 
         if (age >= (lifetime / 3) * 2) {
-            alpha = Mth.clamp(alpha - 0.1F, 0, 1);
+            alpha = MathUtil.clamp(alpha - 0.1F, 0, 1);
         }
     }
 

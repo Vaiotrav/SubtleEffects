@@ -9,12 +9,13 @@ import einstein.subtle_effects.particle.option.DropletParticleOptions;
 import einstein.subtle_effects.particle.option.RippleParticleOptions;
 import einstein.subtle_effects.particle.option.SplashEmitterParticleOptions;
 import einstein.subtle_effects.particle.option.SplashParticleOptions;
+import einstein.subtle_effects.util.MathUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -54,7 +55,7 @@ public class SplashEmitter extends NoRenderParticle {
         widthModifier = options.widthModifier();
         heightModifier = options.heightModifier();
         float baseScale = widthModifier + 0.5F;
-        baseHorizontalScale = Mth.clamp(absVelocity * baseScale * 1.5F, baseScale, widthModifier * 2.5F);
+        baseHorizontalScale = MathUtil.clamp(absVelocity * baseScale * 1.5F, baseScale, widthModifier * 2.5F);
         baseVerticalScale = Math.min(absVelocity * heightModifier * widthModifier, heightModifier) * ENTITIES.splashes.splashHeightScaleModifier.get();
 
         int id = options.entityId();
@@ -102,7 +103,7 @@ public class SplashEmitter extends NoRenderParticle {
                         int xSign = nextSign(random);
                         int zSign = nextSign(random);
 
-                        level.addParticle(ParticleTypes.BUBBLE_COLUMN_UP,
+                        level.addParticle(new BubbleColumnUpParticleOptions(0),
                                 x + nextDouble(random, 0.1) * xSign,
                                 random.nextInt(3) == 0 ? Mth.nextDouble(random, entity.getY() + heightModifier, y) : entity.getRandomY(),
                                 z + nextDouble(random, 0.1) * zSign,

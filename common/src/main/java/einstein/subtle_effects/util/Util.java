@@ -10,6 +10,7 @@ import einstein.subtle_effects.mixin.common.block.AbstractCauldronBlockAccessor;
 import einstein.subtle_effects.particle.option.DropletParticleOptions;
 import einstein.subtle_effects.util.accesssors.FluidDefinitionAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.AbstractCauldronBlock;
@@ -88,7 +88,7 @@ public class Util {
     @Nullable
     public static ParticleOptions getCauldronParticle(BlockState state) {
         Fluid fluid = getCauldronFluid(state);
-        if (!fluid.isSame(Fluids.EMPTY)) {
+        if (fluid != Fluids.EMPTY) {
             return getParticleForFluid(fluid);
         }
         else if (state.is(Blocks.POWDER_SNOW_CAULDRON)) {
@@ -105,15 +105,12 @@ public class Util {
             }
         }
 
-        SoundEvent eatSound = null;
-        if (entity instanceof Consumable.OverrideConsumeSound soundOverride) {
-            eatSound = soundOverride.getConsumeSound(stack);
-        }
+        SoundEvent eatSound = entity.getConsumeSoundOverride(stack).map(Holder::value).orElse(null);
 
         SoundEvent stackEatSound = null;
         if (stack.has(DataComponents.CONSUMABLE)) {
             // noinspection all
-            stackEatSound = stack.get(DataComponents.CONSUMABLE).sound().value();
+            stackEatSound = stack.get(DataComponents.CONSUMABLE).sound().map(Holder::value).orElse(null);
         }
 
         if ((eatSound != null && !SoundEvents.GENERIC_EAT.value().equals(eatSound)) && !eatSound.equals(stackEatSound)) {

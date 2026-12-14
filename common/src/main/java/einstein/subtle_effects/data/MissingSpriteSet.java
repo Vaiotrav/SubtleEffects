@@ -34,6 +34,12 @@ public class MissingSpriteSet extends ParticleResources.MutableSpriteSet {
         return get();
     }
 
+    // 26.4: SpriteSet gained size(); this set always holds the one missing sprite
+    @Override
+    public int size() {
+        return 1;
+    }
+
     @Override
     public void rebind(List<TextureAtlasSprite> sprites) {
         rebind(sprites.getFirst());

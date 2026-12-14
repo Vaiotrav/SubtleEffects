@@ -6,6 +6,7 @@ import me.fzzyhmstrs.fzzy_config.validation.ValidatedField;
 import me.fzzyhmstrs.fzzy_config.validation.collection.ValidatedList;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
@@ -39,7 +40,7 @@ public enum GeyserType implements StringRepresentable {
             ENVIRONMENT.geysers.bubbleGeyserInactiveTime);
 
     public static final Codec<GeyserType> CODEC = StringRepresentable.fromEnum(GeyserType::values);
-    public static final StreamCodec<ByteBuf, GeyserType> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, GeyserType> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     private final String name;
     public final boolean isNetherOnly;
